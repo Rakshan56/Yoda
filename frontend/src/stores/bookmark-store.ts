@@ -21,9 +21,17 @@ export const useBookmarkStore = create<BookmarkState>()(
   persist(
     (set) => ({
       bookmarks: [],
-      add: (bookmark) => set((state) => ({ bookmarks: state.bookmarks.some((item) => item.id === bookmark.id) ? state.bookmarks : [...state.bookmarks, bookmark] })),
-      remove: (id) => set((state) => ({ bookmarks: state.bookmarks.filter((item) => item.id !== id) }))
+      add: (bookmark) =>
+        set((state) => ({
+          bookmarks: state.bookmarks.some((item) => item.id === bookmark.id)
+            ? state.bookmarks
+            : [...state.bookmarks, bookmark],
+        })),
+      remove: (id) =>
+        set((state) => ({
+          bookmarks: state.bookmarks.filter((item) => item.id !== id),
+        })),
     }),
-    { name: "yoda-bookmarks" }
-  )
+    { name: "yoda-bookmarks" },
+  ),
 );
