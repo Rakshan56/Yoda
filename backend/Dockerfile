@@ -5,7 +5,7 @@ RUN npm ci
 COPY . .
 ARG DATABASE_URL=postgresql://postgres:postgres@localhost:5432/pokemon_guide?schema=public
 ENV DATABASE_URL=${DATABASE_URL}
-RUN npx prisma generate && npm run build
+RUN npm run build
 
 FROM node:20-alpine
 WORKDIR /app
