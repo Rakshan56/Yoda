@@ -132,52 +132,53 @@ at a trusted reverse proxy/load balancer before exposing the app publicly, and
 back up the database volume using your platform's supported backup procedure.
 Never use the example credentials or commit `.env` to source control.
 
-## Deploy the frontend to Vercel
+## Deploy to Vercel
 
-Vercel hosts the Next.js frontend; the Express API and PostgreSQL database must
-run separately on a host that supports Docker and managed PostgreSQL. Do not
-deploy the root Compose stack to Vercel.
+The root `vercel.json` config deploys the Next.js frontend and Express API as
+separate Vercel services, routing `/api/*` requests to the backend. PostgreSQL
+must still be hosted separately; do not deploy the root Compose stack to Vercel.
 
-1. Deploy the backend and database using the root Docker Compose setup or a
-   Docker-capable hosting provider. Configure the backend with the provider's
-   PostgreSQL `DATABASE_URL`, a strong `JWT_ACCESS_SECRET` (at least 32
-   characters), `NODE_ENV=production`, `COOKIE_SECURE=true`,
-   `COOKIE_SAME_SITE=lax`, and `TRUST_PROXY=true`. Set `FRONTEND_ORIGINS` to
-   your Vercel production URL and any preview/custom-domain URLs that need
-   authentication. Keep `COOKIE_DOMAIN` empty.
-2. Before starting the API, apply database migrations and seed the reference
-   data from the backend build environment:
+1. Create a PostgreSQL database with a provider that accepts connections from
+   Vercel. Keep its connection string private.
+2. In Vercel, import this Git repository with the **repository root** as the
+   project root so Vercel can read `vercel.json` and build both services.
+3. Before deploying, open [import.env](import.env), replace the database URL
+   and JWT secret placeholders, and use **Project Settings → Environment
+   Variables → Import .env** to import the file. Select the Production
+   environment and verify the values before saving. Generate a strong JWT
+   secret locally with:
 
    ```bash
+   openssl rand -base64 48
+   ```
+
+   Never commit real values. `DATABASE_URL` is needed during Prisma Client
+   generation and at runtime. `FRONTEND_ORIGINS` should contain your Vercel
+   production origin. Leave `COOKIE_DOMAIN` unset.
+4. Apply migrations and seed reference data from the backend directory, using
+   the same production `DATABASE_URL`:
+
+   ```bash
+   cd backend
+   npm ci
    npm run db:migrate:deploy
    npm run db:seed
    ```
+5. Deploy from the Vercel dashboard or CLI at the repository root. Vercel's
+   Git integration will build subsequent pushes automatically. Add any custom
+   domain under **Project Settings → Domains**, then include its origin in
+   `FRONTEND_ORIGINS` and redeploy.
 
-   The API must be reachable over HTTPS, and its URL must include `/api/v1`
-   (for example, `https://your-api.example.com/api/v1`).
-3. In Vercel, import this Git repository and set **Root Directory** to
-   `frontend`. Keep the detected Next.js framework, build command, and output
-   settings. Vercel will install dependencies from `frontend/package-lock.json`.
-4. Add the environment variable `BACKEND_API_URL` with the HTTPS API URL from
-   step 2. Add it to the Production environment and to Preview if previews
-   should connect to a backend. Do not set `NEXT_PUBLIC_API_BASE_URL`; the
-   frontend uses its same-origin `/api/v1` proxy.
-5. Deploy. Vercel's Git integration will build subsequent pushes automatically.
-   In **Project Settings → Domains**, add a custom domain if desired, then add
-   its HTTPS origin to the backend's `FRONTEND_ORIGINS` and redeploy/restart
-   the API.
-
-You can also deploy from the frontend directory with the Vercel CLI:
+You can also deploy with the Vercel CLI from the repository root:
 
 ```bash
-cd frontend
 npx vercel
 npx vercel --prod
 ```
 
-Set `BACKEND_API_URL` in the Vercel project before the production deployment.
-The deployment fails during configuration if Vercel builds without that
-variable, rather than silently proxying API requests to localhost.
+Vercel routes `/api/*` to the backend service using `vercel.json`; no
+`BACKEND_API_URL` is needed for Vercel. Local development and Docker continue
+to use the Next.js rewrite configured in `frontend/next.config.ts`.
 
 ## Local setup
 
