@@ -7,7 +7,7 @@ import { useThemeStore } from "@/stores/theme-store";
 export function Topbar() {
   const { theme, toggleTheme } = useThemeStore();
   return (
-    <header className="app-topbar flex h-[92px] items-center gap-4 border-b border-line px-5 lg:px-12">
+    <header className="app-topbar flex h-[92px] items-center gap-4 border-b border-line pl-[76px] pr-5 lg:pl-24 lg:pr-12">
       <Link href="/pokedex" className="relative w-full max-w-[666px]">
         <Search
           className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"

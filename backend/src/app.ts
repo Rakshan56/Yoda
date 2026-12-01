@@ -3,7 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { apiRouter } from "./api/v1/router.js";
-import { frontendOrigins } from "./config/env.js";
+import { env, frontendOrigins } from "./config/env.js";
 import { prisma } from "./lib/prisma.js";
 import { requestId } from "./api/middleware/request-id.js";
 import { apiRateLimit } from "./api/middleware/rate-limit.js";
@@ -14,7 +14,7 @@ import {
 import { csrfProtection } from "./api/middleware/csrf.js";
 export const app = express();
 app.disable("x-powered-by");
-app.set("trust proxy", false);
+app.set("trust proxy", env.TRUST_PROXY);
 app.use(helmet());
 app.use(cors({ origin: frontendOrigins, credentials: true }));
 app.use(express.json({ limit: "1mb" }));

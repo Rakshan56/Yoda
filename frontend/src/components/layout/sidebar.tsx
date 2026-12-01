@@ -62,7 +62,7 @@ export function Sidebar({
         <button
           aria-label="Open navigation"
           onClick={toggleSidebar}
-          className="fixed right-5 top-5 z-50 grid h-12 w-12 place-items-center rounded-full border-2 border-white/20 bg-white shadow-[0_8px_30px_rgba(0,0,0,.3)] transition hover:scale-110"
+          className="fixed left-5 top-5 z-50 grid h-12 w-12 place-items-center rounded-full border-2 border-white/20 bg-white shadow-[0_8px_30px_rgba(0,0,0,.3)] transition hover:scale-110"
         >
           <img
             src="/pokeball-home.png"
@@ -74,7 +74,7 @@ export function Sidebar({
       <aside
         className={cn(
           "app-sidebar fixed inset-y-0 z-50 flex w-[min(20rem,calc(100vw-1rem))] flex-col overflow-y-auto bg-[#101319] p-5 shadow-2xl transition-transform duration-300",
-          "right-0 border-l border-line translate-x-full",
+          "left-0 -translate-x-full border-r border-line",
           sidebarOpen && "translate-x-0",
         )}
       >

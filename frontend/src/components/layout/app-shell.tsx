@@ -26,7 +26,6 @@ export function AppShell({
         className={`${theme === "light" ? "theme-light" : ""} min-h-screen bg-ink text-white`}
       >
         <main>{children}</main>
-        <Sidebar variant="home" />
       </div>
     );
   }
